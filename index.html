@@ -122,10 +122,14 @@
         <input class="field" type="time" id="tTime">
         <select class="field" id="tWas"></select>
         <input class="field" id="tTitel" maxlength="60" placeholder="Name (optional)">
+        <select class="field" id="tModus"><option value="walk">🚶 Gehen</option><option value="jog">🏃 Joggen</option><option value="bike">🚲 Rad</option><option value="scooter">🛴 E-Scooter</option><option value="car">🚗 Auto</option><option value="train">🚆 S-Bahn / Bahn</option></select>
+        <input class="field" type="number" id="tBleiben" min="0" max="600" placeholder="Dort bleiben, Minuten (optional)">
         <button class="btn primary" id="tAdd">Schritt hinzufügen</button>
       </div>
       <h3>Fertige Tage zum Laden</h3>
       <div class="pills" id="presets"></div>
+      <button class="btn primary" id="tExport">📤 Tag für StikDebug speichern</button>
+      <div class="dim" style="font-size:13px;margin:6px 0 12px">Speichert „Mein Tag.json“. In StikDebug über das Import-Symbol auswählen: Die App geht den Tag von allein ab (Uhrzeiten, Gehen/Rad/Auto, Pausen).</div>
       <button class="btn danger" id="tClear">Alle Schritte löschen</button>
     </section>
     <!-- Hilfe -->
@@ -327,6 +331,7 @@ $('#oGps').onclick = () => {
 
 // ----- Mein Tag -----
 const ICON = { ort:'📍', route:'🚶' };
+const MODI = { walk:'🚶 Gehen', jog:'🏃 Joggen', bike:'🚲 Rad', scooter:'🛴 E-Scooter', car:'🚗 Auto', train:'🚆 Bahn' };
 const nowHHMM = () => { const d = new Date(); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
 function addTag(e) {
   e.id = uid(); e.zeit = e.zeit || nowHHMM(); e.erledigt = false; e.name = e.name || (e.art === 'route' ? 'Route' : 'Ort');
@@ -346,7 +351,7 @@ function renderTag() {
   tag.forEach(e => {
     const row = mk('div', 'entry' + (e.erledigt ? ' done' : '')); const t = mk('input'); t.type = 'time'; t.value = e.zeit; t.style.cssText = 'width:96px;padding:6px;border-radius:9px;border:1px solid var(--line);background:var(--bg)';
     t.onchange = () => { if (t.value) { e.zeit = t.value; tag.sort((a, b) => a.zeit.localeCompare(b.zeit)); store.set('tag', tag); renderTag(); } };
-    const x = mk('div', 'x'); x.appendChild(mk('b', '', ICON[e.art] + ' ' + e.name)); x.appendChild(mk('small', 'dim', e.art === 'route' ? 'Route' : 'Ort'));
+    const x = mk('div', 'x'); x.appendChild(mk('b', '', ICON[e.art] + ' ' + e.name)); x.appendChild(mk('small', 'dim', (e.art === 'route' ? 'Route' : 'Ort') + ' · ' + (MODI[e.modus] || MODI.walk) + (e.bleiben ? ' · bleibt ' + e.bleiben + ' min' : '')));
     const ok = mk('button', 'btn small', e.erledigt ? '↺' : '✓'); ok.onclick = () => { e.erledigt = !e.erledigt; store.set('tag', tag); renderTag(); };
     const del = mk('button', 'btn small danger', '✕'); del.onclick = () => { tag = tag.filter(z => z.id !== e.id); store.set('tag', tag); renderTag(); };
     row.append(t, x, ok, del); box.appendChild(row);
@@ -360,10 +365,31 @@ function fillTagSelect() {
 }
 $('#tAdd').onclick = () => {
   const v = $('#tWas').value, zeit = $('#tTime').value; if (!v || !zeit) { toast('Bitte Zeit und Ziel wählen.'); return; }
-  const titel = $('#tTitel').value.trim();
-  if (v.startsWith('o:')) { const o = orte.find(x => x.id === v.slice(2)); if (!o) return; addTag({ art:'ort', lat:o.lat, lon:o.lon, name:titel || o.name, zeit }); }
-  else { const r = catalog.find(x => x.id === v.slice(2)); if (!r) return; addTag({ art:'route', route_id:r.id, name:titel || r.titel, zeit }); }
-  $('#tTitel').value = ''; renderTag();
+  const titel = $('#tTitel').value.trim(), modus = $('#tModus').value, bleiben = Math.max(0, Math.min(600, parseFloat($('#tBleiben').value) || 0));
+  if (v.startsWith('o:')) { const o = orte.find(x => x.id === v.slice(2)); if (!o) return; addTag({ art:'ort', lat:o.lat, lon:o.lon, name:titel || o.name, zeit, modus, bleiben }); }
+  else { const r = catalog.find(x => x.id === v.slice(2)); if (!r) return; addTag({ art:'route', route_id:r.id, name:titel || r.titel, zeit, modus, bleiben }); }
+  $('#tTitel').value = ''; $('#tBleiben').value = ''; renderTag();
+};
+// Tag als Datei für StikDebug ("orte-tag-v1"): StikDebug erkennt sie beim Import und geht den Tag von allein ab.
+function tagDatei() {
+  const schritte = tag.map(e => {
+    const st = { zeit:e.zeit, art:e.art, name:e.name, modus:e.modus || 'walk' };
+    if (e.bleiben) st.bleiben_min = e.bleiben;
+    if (e.art === 'ort') { st.lat = +e.lat; st.lon = +e.lon; }
+    else { const r = catalog.find(x => x.id === e.route_id); if (!r) return null; st.punkte = r.punkte.map(pt => [+(+pt[0]).toFixed(6), +(+pt[1]).toFixed(6)]); }
+    return st;
+  }).filter(Boolean);
+  return { format:'orte-tag-v1', name:'Mein Tag', schritte };
+}
+$('#tExport').onclick = async () => {
+  if (!tag.length) { toast('Noch kein Tag geplant.'); return; }
+  const blob = new Blob([JSON.stringify(tagDatei())], { type:'application/json' }), name = 'Mein Tag.json';
+  try {
+    const file = new File([blob], name, { type:'application/json' });
+    if (navigator.canShare && navigator.canShare({ files:[file] })) { await navigator.share({ files:[file], title:'Mein Tag' }); toast('Wähle „In Dateien sichern“.'); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  toast('Gespeichert. In StikDebug über „Import“ auswählen.', 5000);
 };
 $('#tClear').onclick = () => { if (!tag.length) return; tag = []; store.set('tag', tag); renderTag(); toast('Alle Schritte gelöscht.'); };
 const PRESETS = [
