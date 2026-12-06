@@ -76,6 +76,11 @@
         <button data-g="" class="on">Alle</button><button data-g="luxus">💎 Luxus</button><button data-g="straende">🏖️ Strände</button><button data-g="staedte">🏙️ Städte</button><button data-g="muenchen">🥨 München</button>
       </div>
       <div id="detail"></div>
+      <div class="card" id="allBox">
+        <b>⬇️ Routen aufs Handy laden</b>
+        <div class="dim" style="margin:4px 0 0;font-size:14px">Einmal laden, danach in StikDebug über das Symbol „Import“ (Quadrat mit Pfeil) auswählen. Jede Route ist eine kleine Datei. Safari fragt eventuell, ob mehrere Downloads erlaubt sind.</div>
+        <button class="btn" id="allRoutes">Alle Routen laden</button>
+      </div>
       <div id="cards"></div>
     </section>
     <!-- Meine Orte -->
@@ -107,7 +112,7 @@
         <ol>
           <li>Öffne <b>LocalDevVPN</b> und tippe auf Verbinden.</li>
           <li>Wähle hier einen Ort oder eine Route aus. Das Feld „Was passiert“ zeigt dir genau, was geschieht.</li>
-          <li><b>Ort:</b> Tippe „In StikDebug setzen“ und bestätige dort die Frage.<br><b>Route:</b> Tippe „Route als GPX“, speichere die Datei, öffne in StikDebug die Karte und importiere sie.</li>
+          <li><b>Ort:</b> Tippe „In StikDebug setzen“ und bestätige dort die Frage.<br><b>Route:</b> Lade die Routen einmal als Textdateien (Tab „Entdecken“, Knopf „Alle Routen laden“). Öffne in StikDebug die Karte, tippe oben auf das Symbol <b>Quadrat mit Pfeil</b> (Import), wähle die Datei und tippe auf <b>Play Route</b>.</li>
           <li>Beenden: in StikDebug auf <b>Stop</b> tippen.</li>
         </ol>
       </div>
@@ -186,21 +191,30 @@ $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDef
 
 // ----- Auswahl und Detail -----
 function select(s) { sel = s; if (s.typ === 'route') showRoute(s.route); else showPlace(s.ort); renderDetail(); renderCards(); $('#detail').scrollIntoView({ block:'nearest', behavior:'smooth' }); }
-function gpxText(r, kmh) {
-  const mps = kmh / 3.6; let t = Date.now(); const esc = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const dist = (a, b) => { const R=6371000, k=Math.PI/180, dLa=(b[0]-a[0])*k, dLo=(b[1]-a[1])*k, h=Math.sin(dLa/2)**2+Math.cos(a[0]*k)*Math.cos(b[0]*k)*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
-  let pts = '', prev = null;
-  r.punkte.forEach(p => { if (prev) t += dist(prev, p) / mps * 1000; prev = p; pts += `<trkpt lat="${p[0]}" lon="${p[1]}"><time>${new Date(t).toISOString()}</time></trkpt>\n`; });
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Orte" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>${esc(r.titel)}</name><trkseg>\n${pts}</trkseg></trk>\n</gpx>\n`;
+// StikDebug lässt am iPhone nur bekannte Dateitypen zu. .gpx ist dort ausgegraut, .txt ist wählbar.
+// Format laut StikDebug-Quellcode: pro Zeile "Breite,Länge", sonst nichts.
+function routenText(r) { return r.punkte.map(p => (+p[0]).toFixed(6) + ',' + (+p[1]).toFixed(6)).join('\n') + '\n'; }
+const dateiName = r => r.titel.replace(/[:\/\\?*"<>|]+/g, ' -').replace(/\s+/g, ' ').trim() + '.txt';
+async function alleRouten(liste) {
+  const btn = $('#allRoutes'); if (btn) btn.disabled = true;
+  let n = 0;
+  for (const r of liste) {
+    const blob = new Blob([routenText(r)], { type:'text/plain' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = dateiName(r); document.body.appendChild(a); a.click(); a.remove();
+    n++; toast('Lade ' + n + ' von ' + liste.length + '…', 1500);
+    await new Promise(res => setTimeout(res, 700));
+  }
+  toast(n + ' Dateien geladen. Du findest sie in „Dateien“ unter „Downloads“.', 6000);
+  if (btn) btn.disabled = false;
 }
-async function gpxSpeichern(r) {
-  const name = r.id + '.gpx', text = gpxText(r, speed), blob = new Blob([text], { type:'application/gpx+xml' });
+async function routeSpeichern(r) {
+  const name = dateiName(r), blob = new Blob([routenText(r)], { type:'text/plain' });
   try {
-    const file = new File([blob], name, { type:'application/gpx+xml' });
+    const file = new File([blob], name, { type:'text/plain' });
     if (navigator.canShare && navigator.canShare({ files:[file] })) { await navigator.share({ files:[file], title:r.titel }); toast('Wähle „In Dateien sichern“.'); return; }
   } catch (e) { if (e && e.name === 'AbortError') return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  toast('GPX gespeichert. Öffne sie in StikDebug über den Import.', 5000);
+  toast('Datei gespeichert. Wähle sie in StikDebug über „Import“.', 5000);
 }
 async function copyText(t) { try { await navigator.clipboard.writeText(t); toast('Kopiert.'); } catch (e) { toast(t, 6000); } }
 function renderDetail() {
@@ -219,7 +233,7 @@ function renderDetail() {
       'Das Tempo beim Abspielen bestimmt StikDebug, nicht diese Seite.',
     ].forEach(t => ul.appendChild(mk('li', '', t))); box.appendChild(ul); c.appendChild(box);
     const a1 = mk('a', 'btn primary', '📍 Start in StikDebug setzen'); a1.href = link(p0[0], p0[1]); c.appendChild(a1);
-    const b2 = mk('button', 'btn', '🗺️ Route als GPX (für StikDebug)'); b2.onclick = () => gpxSpeichern(r); c.appendChild(b2);
+    const b2 = mk('button', 'btn', '🗺️ Route als Textdatei (für StikDebug)'); b2.onclick = () => routeSpeichern(r); c.appendChild(b2);
     const a3 = mk('a', 'btn', '🏁 Ziel in StikDebug setzen'); a3.href = link(p1[0], p1[1]); c.appendChild(a3);
     const b4 = mk('button', 'btn', '➕ In Mein Tag'); b4.onclick = () => addTag({ art:'route', route_id:r.id, name:r.titel }); c.appendChild(b4);
   } else {
@@ -243,7 +257,10 @@ function renderCards() {
     c.onclick = () => select({ typ:'route', route:r }); box.appendChild(c);
   });
 }
-document.querySelectorAll('#groups button').forEach(b => b.onclick = () => { group = b.dataset.g; document.querySelectorAll('#groups button').forEach(x => x.classList.toggle('on', x === b)); renderCards(); });
+const sichtbar = () => catalog.filter(r => !group || r.gruppe === group);
+function updateAllBtn() { const n = sichtbar().length; $('#allRoutes').textContent = (group ? 'Alle ' + n + ' Routen dieser Gruppe laden' : 'Alle ' + n + ' Routen laden'); }
+$('#allRoutes').onclick = () => alleRouten(sichtbar());
+document.querySelectorAll('#groups button').forEach(b => b.onclick = () => { group = b.dataset.g; document.querySelectorAll('#groups button').forEach(x => x.classList.toggle('on', x === b)); renderCards(); updateAllBtn(); });
 
 // ----- Meine Orte -----
 function renderOrte() {
@@ -280,7 +297,7 @@ function renderTag() {
   if (upcoming) {
     const c = mk('div', 'card detail'); c.appendChild(mk('small', 'dim', 'Nächster Schritt · ' + upcoming.zeit)); c.appendChild(mk('b', '', ICON[upcoming.art] + ' ' + upcoming.name));
     const a = mk('a', 'btn primary', '▶ Jetzt starten'); a.href = stepLink(upcoming); a.onclick = () => { upcoming.erledigt = true; store.set('tag', tag); setTimeout(renderTag, 300); }; c.appendChild(a);
-    if (upcoming.art === 'route') { const b = mk('button', 'btn', '🗺️ Route als GPX'); b.onclick = () => { const r = catalog.find(x => x.id === upcoming.route_id); if (r) gpxSpeichern(r); }; c.appendChild(b); }
+    if (upcoming.art === 'route') { const b = mk('button', 'btn', '🗺️ Route als Textdatei'); b.onclick = () => { const r = catalog.find(x => x.id === upcoming.route_id); if (r) routeSpeichern(r); }; c.appendChild(b); }
     nx.appendChild(c);
   } else nx.appendChild(mk('div', 'box', tag.length ? 'Alle Schritte sind erledigt. 🎉' : 'Noch kein Tag geplant. Füge unten Schritte hinzu oder lade einen fertigen Tag.'));
   const box = $('#tList'); box.innerHTML = '';
@@ -318,7 +335,7 @@ function renderPresets() {
 }
 
 // ----- Start -----
-fetch('catalog.json').then(r => r.json()).then(j => { catalog = j; renderCards(); renderPresets(); fillTagSelect(); renderTag(); }).catch(() => { $('#cards').appendChild(mk('div', 'box warn', 'Die Routen konnten nicht geladen werden. Internet prüfen und Seite neu laden.')); });
+fetch('catalog.json').then(r => r.json()).then(j => { catalog = j; renderCards(); updateAllBtn(); renderPresets(); fillTagSelect(); renderTag(); }).catch(() => { $('#cards').appendChild(mk('div', 'box warn', 'Die Routen konnten nicht geladen werden. Internet prüfen und Seite neu laden.')); });
 renderOrte(); renderTag(); setInterval(() => { if ($('#p-tag').classList.contains('on')) renderTag(); }, 30000);
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
 </script>
