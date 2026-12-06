@@ -1,0 +1,502 @@
+[
+ {
+  "id": "hotel-negresco",
+  "kategorie": "hotels",
+  "name": "Hotel Negresco",
+  "stadt": "Nizza",
+  "land": "Frankreich",
+  "lat": 43.69471,
+  "lon": 7.257752,
+  "beschreibung": "Berühmtes Belle-Époque-Hotel an der Promenade des Anglais."
+ },
+ {
+  "id": "burj-al-arab",
+  "kategorie": "hotels",
+  "name": "Burj Al Arab",
+  "stadt": "Dubai",
+  "land": "VAE",
+  "lat": 25.141433,
+  "lon": 55.18515,
+  "beschreibung": "Das Segel-Hotel auf der eigenen Insel."
+ },
+ {
+  "id": "hotel-de-paris-monaco",
+  "kategorie": "hotels",
+  "name": "Hôtel de Paris",
+  "stadt": "Monte-Carlo",
+  "land": "Monaco",
+  "lat": 43.739009,
+  "lon": 7.427468,
+  "beschreibung": "Luxushotel direkt am Casino-Platz."
+ },
+ {
+  "id": "bayerischer-hof",
+  "kategorie": "hotels",
+  "name": "Bayerischer Hof",
+  "stadt": "München",
+  "land": "Deutschland",
+  "lat": 48.140474,
+  "lon": 11.572928,
+  "beschreibung": "Das große Münchner Grandhotel am Promenadeplatz."
+ },
+ {
+  "id": "cala-di-volpe",
+  "kategorie": "hotels",
+  "name": "Hotel Cala di Volpe",
+  "stadt": "Costa Smeralda",
+  "land": "Italien",
+  "lat": 41.090276,
+  "lon": 9.541004,
+  "beschreibung": "Luxus-Resort an der Costa Smeralda."
+ },
+ {
+  "id": "atlantis-palm",
+  "kategorie": "hotels",
+  "name": "Atlantis The Palm",
+  "stadt": "Dubai",
+  "land": "VAE",
+  "lat": 25.132955,
+  "lon": 55.118668,
+  "beschreibung": "Mega-Resort ganz vorn auf der Palme."
+ },
+ {
+  "id": "badrutts-palace",
+  "kategorie": "hotels",
+  "name": "Badrutt's Palace",
+  "stadt": "St. Moritz",
+  "land": "Schweiz",
+  "lat": 46.497248,
+  "lon": 9.84076,
+  "beschreibung": "Das Palace über dem See, Treffpunkt im Winter."
+ },
+ {
+  "id": "nikki-beach-st-tropez",
+  "kategorie": "beach",
+  "name": "Nikki Beach",
+  "stadt": "Saint-Tropez",
+  "land": "Frankreich",
+  "lat": 43.221179,
+  "lon": 6.660323,
+  "beschreibung": "Beachclub an der Pampelonne-Bucht."
+ },
+ {
+  "id": "port-hercule",
+  "kategorie": "beach",
+  "name": "Port Hercule",
+  "stadt": "Monaco",
+  "land": "Monaco",
+  "lat": 43.737092,
+  "lon": 7.42115,
+  "beschreibung": "Yachthafen von Monaco mit den großen Yachten."
+ },
+ {
+  "id": "puerto-banus",
+  "kategorie": "beach",
+  "name": "Puerto Banús",
+  "stadt": "Marbella",
+  "land": "Spanien",
+  "lat": 36.48746,
+  "lon": -4.9536,
+  "beschreibung": "Yachthafen mit Luxusautos und Boutiquen."
+ },
+ {
+  "id": "scorpios-mykonos",
+  "kategorie": "beach",
+  "name": "Scorpios",
+  "stadt": "Mykonos",
+  "land": "Griechenland",
+  "lat": 37.407744,
+  "lon": 25.347959,
+  "beschreibung": "Sunset-Beachclub am Paraga-Strand."
+ },
+ {
+  "id": "hi-ibiza",
+  "kategorie": "beach",
+  "name": "Hï Ibiza",
+  "stadt": "Ibiza",
+  "land": "Spanien",
+  "lat": 38.885987,
+  "lon": 1.403855,
+  "beschreibung": "Club an der Playa d'en Bossa."
+ },
+ {
+  "id": "club-55",
+  "kategorie": "beach",
+  "name": "Club 55",
+  "stadt": "Saint-Tropez",
+  "land": "Frankreich",
+  "lat": 43.22789,
+  "lon": 6.662185,
+  "beschreibung": "Legendärer Strandclub an der Plage de Pampelonne."
+ },
+ {
+  "id": "schumanns-bar",
+  "kategorie": "gastro",
+  "name": "Schumann's Bar",
+  "stadt": "München",
+  "land": "Deutschland",
+  "lat": 48.143933,
+  "lon": 11.578618,
+  "beschreibung": "Bekannte Bar am Hofgarten."
+ },
+ {
+  "id": "kaefer-schaenke",
+  "kategorie": "gastro",
+  "name": "Käfer Schänke",
+  "stadt": "München",
+  "land": "Deutschland",
+  "lat": 48.140589,
+  "lon": 11.60205,
+  "beschreibung": "Gehobene Adresse am Prinzregentenplatz."
+ },
+ {
+  "id": "atmosphere-burj",
+  "kategorie": "gastro",
+  "name": "At.mosphere",
+  "stadt": "Dubai",
+  "land": "VAE",
+  "lat": 25.197148,
+  "lon": 55.274096,
+  "beschreibung": "Restaurant im Burj Khalifa, Etage 122."
+ },
+ {
+  "id": "harrys-bar-venedig",
+  "kategorie": "gastro",
+  "name": "Harry's Bar",
+  "stadt": "Venedig",
+  "land": "Italien",
+  "lat": 45.432405,
+  "lon": 12.337259,
+  "beschreibung": "Die Bellini-Bar nahe Markusplatz."
+ },
+ {
+  "id": "cafe-de-flore",
+  "kategorie": "gastro",
+  "name": "Café de Flore",
+  "stadt": "Paris",
+  "land": "Frankreich",
+  "lat": 48.854144,
+  "lon": 2.332631,
+  "beschreibung": "Das Café in Saint-Germain-des-Prés."
+ },
+ {
+  "id": "hofbraeuhaus",
+  "kategorie": "gastro",
+  "name": "Hofbräuhaus",
+  "stadt": "München",
+  "land": "Deutschland",
+  "lat": 48.137633,
+  "lon": 11.579979,
+  "beschreibung": "Die berühmteste Wirtschaft der Stadt."
+ },
+ {
+  "id": "maximilianstrasse",
+  "kategorie": "sights",
+  "name": "Maximilianstraße",
+  "stadt": "München",
+  "land": "Deutschland",
+  "lat": 48.138428,
+  "lon": 11.584548,
+  "beschreibung": "Münchens Luxus-Einkaufsmeile."
+ },
+ {
+  "id": "arc-de-triomphe",
+  "kategorie": "sights",
+  "name": "Arc de Triomphe",
+  "stadt": "Paris",
+  "land": "Frankreich",
+  "lat": 48.873779,
+  "lon": 2.295037,
+  "beschreibung": "Triumphbogen am Ende der Champs-Élysées."
+ },
+ {
+  "id": "via-montenapoleone",
+  "kategorie": "sights",
+  "name": "Via Montenapoleone",
+  "stadt": "Mailand",
+  "land": "Italien",
+  "lat": 45.468581,
+  "lon": 9.194828,
+  "beschreibung": "Mailands Luxus-Shoppingstraße."
+ },
+ {
+  "id": "times-square",
+  "kategorie": "sights",
+  "name": "Times Square",
+  "stadt": "New York",
+  "land": "USA",
+  "lat": 40.757261,
+  "lon": -73.9859,
+  "beschreibung": "Der Platz mit den Leuchtreklamen."
+ },
+ {
+  "id": "burj-khalifa",
+  "kategorie": "sights",
+  "name": "Burj Khalifa",
+  "stadt": "Dubai",
+  "land": "VAE",
+  "lat": 25.197034,
+  "lon": 55.274133,
+  "beschreibung": "Das höchste Gebäude der Welt."
+ },
+ {
+  "id": "rodeo-drive",
+  "kategorie": "sights",
+  "name": "Rodeo Drive",
+  "stadt": "Beverly Hills",
+  "land": "USA",
+  "lat": 34.067266,
+  "lon": -118.401061,
+  "beschreibung": "Die Shoppingstraße von Beverly Hills."
+ },
+ {
+  "id": "nuernberg-hauptmarkt",
+  "kategorie": "weekend",
+  "name": "Hauptmarkt",
+  "stadt": "Nürnberg",
+  "land": "Deutschland",
+  "lat": 49.453684,
+  "lon": 11.07727,
+  "beschreibung": "Christkindlesmarkt-Platz mit Schönem Brunnen."
+ },
+ {
+  "id": "augsburg-maximilianstrasse",
+  "kategorie": "weekend",
+  "name": "Maximilianstraße",
+  "stadt": "Augsburg",
+  "land": "Deutschland",
+  "lat": 48.36714,
+  "lon": 10.89845,
+  "beschreibung": "Prachtstraße mit Herkulesbrunnen und Cafés."
+ },
+ {
+  "id": "tegernsee-promenade",
+  "kategorie": "weekend",
+  "name": "Seepromenade Tegernsee",
+  "stadt": "Tegernsee",
+  "land": "Deutschland",
+  "lat": 47.742624,
+  "lon": 11.737103,
+  "beschreibung": "Seeufer im Münchner Hausberg-Luxusort."
+ },
+ {
+  "id": "garmisch-ludwigstrasse",
+  "kategorie": "weekend",
+  "name": "Ludwigstraße",
+  "stadt": "Garmisch-Partenkirchen",
+  "land": "Deutschland",
+  "lat": 47.494658,
+  "lon": 11.107307,
+  "beschreibung": "Hauptstraße im Ski- und Wanderort unter der Zugspitze."
+ },
+ {
+  "id": "baden-baden-casino",
+  "kategorie": "weekend",
+  "name": "Kurhaus & Casino",
+  "stadt": "Baden-Baden",
+  "land": "Deutschland",
+  "lat": 48.760352,
+  "lon": 8.236295,
+  "beschreibung": "Das klassische Spielcasino im Kurhaus."
+ },
+ {
+  "id": "duesseldorf-koenigsallee",
+  "kategorie": "weekend",
+  "name": "Königsallee",
+  "stadt": "Düsseldorf",
+  "land": "Deutschland",
+  "lat": 51.22487,
+  "lon": 6.778481,
+  "beschreibung": "Die „Kö“ mit den Luxusboutiquen."
+ },
+ {
+  "id": "sylt-sansibar",
+  "kategorie": "weekend",
+  "name": "Sansibar",
+  "stadt": "Sylt",
+  "land": "Deutschland",
+  "lat": 54.814907,
+  "lon": 8.2902,
+  "beschreibung": "Kultlokal in den Dünen von Rantum."
+ },
+ {
+  "id": "hamburg-jungfernstieg",
+  "kategorie": "weekend",
+  "name": "Jungfernstieg",
+  "stadt": "Hamburg",
+  "land": "Deutschland",
+  "lat": 53.552641,
+  "lon": 9.993522,
+  "beschreibung": "Boulevard an der Binnenalster."
+ },
+ {
+  "id": "kitzbuehel-vorderstadt",
+  "kategorie": "weekend",
+  "name": "Vorderstadt",
+  "stadt": "Kitzbühel",
+  "land": "Österreich",
+  "lat": 47.446069,
+  "lon": 12.391087,
+  "beschreibung": "Die bunte Altstadtgasse im Luxus-Skiort."
+ },
+ {
+  "id": "kitzbuehel-hahnenkamm",
+  "kategorie": "weekend",
+  "name": "Hahnenkamm",
+  "stadt": "Kitzbühel",
+  "land": "Österreich",
+  "lat": 47.424027,
+  "lon": 12.365452,
+  "beschreibung": "Berg der berühmten Streif-Abfahrt."
+ },
+ {
+  "id": "seefeld-tirol",
+  "kategorie": "weekend",
+  "name": "Seefeld in Tirol",
+  "stadt": "Seefeld",
+  "land": "Österreich",
+  "lat": 47.328924,
+  "lon": 11.186719,
+  "beschreibung": "Nobler Ort auf dem Hochplateau, schnell von München."
+ },
+ {
+  "id": "lech-arlberg",
+  "kategorie": "weekend",
+  "name": "Lech am Arlberg",
+  "stadt": "Lech",
+  "land": "Österreich",
+  "lat": 47.209117,
+  "lon": 10.140126,
+  "beschreibung": "Der exklusive Skiort am Arlberg."
+ },
+ {
+  "id": "salzburg-getreidegasse",
+  "kategorie": "weekend",
+  "name": "Getreidegasse",
+  "stadt": "Salzburg",
+  "land": "Österreich",
+  "lat": 47.800037,
+  "lon": 13.042547,
+  "beschreibung": "Mozarts Geburtsstraße mit den Zunftzeichen."
+ },
+ {
+  "id": "innsbruck-goldenes-dachl",
+  "kategorie": "weekend",
+  "name": "Goldenes Dachl",
+  "stadt": "Innsbruck",
+  "land": "Österreich",
+  "lat": 47.268568,
+  "lon": 11.393275,
+  "beschreibung": "Wahrzeichen der Altstadt vor den Bergen."
+ },
+ {
+  "id": "wien-sacher",
+  "kategorie": "weekend",
+  "name": "Hotel Sacher",
+  "stadt": "Wien",
+  "land": "Österreich",
+  "lat": 48.204043,
+  "lon": 16.369771,
+  "beschreibung": "Die Sachertorte direkt hinter der Oper."
+ },
+ {
+  "id": "zuerich-bahnhofstrasse",
+  "kategorie": "weekend",
+  "name": "Bahnhofstrasse",
+  "stadt": "Zürich",
+  "land": "Schweiz",
+  "lat": 47.375721,
+  "lon": 8.539359,
+  "beschreibung": "Eine der teuersten Einkaufsstraßen der Welt."
+ },
+ {
+  "id": "st-gallen-stiftsbezirk",
+  "kategorie": "weekend",
+  "name": "Stiftsbezirk",
+  "stadt": "St. Gallen",
+  "land": "Schweiz",
+  "lat": 47.423208,
+  "lon": 9.377521,
+  "beschreibung": "Kathedrale und Stiftsbibliothek, UNESCO-Welterbe."
+ },
+ {
+  "id": "luzern-kapellbruecke",
+  "kategorie": "weekend",
+  "name": "Kapellbrücke",
+  "stadt": "Luzern",
+  "land": "Schweiz",
+  "lat": 47.051543,
+  "lon": 8.307429,
+  "beschreibung": "Die überdachte Holzbrücke über die Reuss."
+ },
+ {
+  "id": "zermatt-bahnhofstrasse",
+  "kategorie": "weekend",
+  "name": "Bahnhofstrasse",
+  "stadt": "Zermatt",
+  "land": "Schweiz",
+  "lat": 46.022785,
+  "lon": 7.747522,
+  "beschreibung": "Autofreies Dorf unter dem Matterhorn."
+ },
+ {
+  "id": "lugano-lungolago",
+  "kategorie": "weekend",
+  "name": "Riva Caccia",
+  "stadt": "Lugano",
+  "land": "Schweiz",
+  "lat": 45.996925,
+  "lon": 8.947149,
+  "beschreibung": "Seepromenade im Tessiner Finanzplatz."
+ },
+ {
+  "id": "buergenstock-resort",
+  "kategorie": "weekend",
+  "name": "Bürgenstock Resort",
+  "stadt": "Bürgenstock",
+  "land": "Schweiz",
+  "lat": 46.996848,
+  "lon": 8.378667,
+  "beschreibung": "Luxusresort hoch über dem Vierwaldstättersee."
+ },
+ {
+  "id": "gstaad-palace",
+  "kategorie": "weekend",
+  "name": "Gstaad Palace",
+  "stadt": "Gstaad",
+  "land": "Schweiz",
+  "lat": 46.473232,
+  "lon": 7.28968,
+  "beschreibung": "Das Burg-Hotel im Treffpunkt-Ort der Reichen."
+ },
+ {
+  "id": "st-moritz-via-serlas",
+  "kategorie": "weekend",
+  "name": "Via Serlas",
+  "stadt": "St. Moritz",
+  "land": "Schweiz",
+  "lat": 46.498425,
+  "lon": 9.844075,
+  "beschreibung": "Luxus-Shoppinggasse in St. Moritz."
+ },
+ {
+  "id": "cortina-corso-italia",
+  "kategorie": "weekend",
+  "name": "Corso Italia",
+  "stadt": "Cortina d'Ampezzo",
+  "land": "Italien",
+  "lat": 46.538388,
+  "lon": 12.13564,
+  "beschreibung": "Flaniermeile in den Dolomiten."
+ },
+ {
+  "id": "bellagio-comer-see",
+  "kategorie": "weekend",
+  "name": "Bellagio",
+  "stadt": "Comer See",
+  "land": "Italien",
+  "lat": 45.987255,
+  "lon": 9.2613,
+  "beschreibung": "Das Dorf an der Spitze des Comer Sees."
+ }
+]

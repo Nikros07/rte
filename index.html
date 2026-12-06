@@ -95,7 +95,7 @@
     <!-- Entdecken -->
     <section class="pane on" id="p-disc">
       <div class="pills scroll" id="groups">
-        <button data-g="" class="on">Alle</button><button data-g="fav">⭐ Favoriten</button><button data-g="luxus">💎 Luxus</button><button data-g="straende">🏖️ Strände</button><button data-g="staedte">🏙️ Städte</button><button data-g="muenchen">🥨 München</button>
+        <button data-g="" class="on">Alle</button><button data-g="fav">⭐ Favoriten</button><button data-g="luxus">💎 Luxus</button><button data-g="straende">🏖️ Strände</button><button data-g="staedte">🏙️ Städte</button><button data-g="muenchen">🥨 München</button><button data-g="o:weekend">🧳 Wochenende</button><button data-g="o:hotels">🏨 Hotels</button><button data-g="o:beach">⛵ Beach &amp; Yacht</button><button data-g="o:gastro">🍸 Restaurants &amp; Bars</button><button data-g="o:sights">🏛️ Sehenswürdigkeiten</button>
       </div>
       <div id="detail"></div>
       <div class="card" id="allBox">
@@ -290,11 +290,27 @@ function thumbSvg(r) {
 }
 let favR = store.get('favRouten', []);
 function toggleFav(id) { favR = favR.includes(id) ? favR.filter(x => x !== id) : favR.concat([id]); store.set('favRouten', favR); renderCards(); renderDetail(); }
-const sichtbar = () => catalog.filter(r => group === 'fav' ? favR.includes(r.id) : (!group || r.gruppe === group));
+// Echte Orte (places.json): Hotels, Beachclubs, Restaurants/Bars, Sehenswürdigkeiten
+let places = [];
+const PKAT = { weekend:'🧳', hotels:'🏨', beach:'⛵', gastro:'🍸', sights:'🏛️' };
+const isPlaceGroup = () => group.startsWith('o:');
+const sichtbarOrte = () => places.filter(p => group === 'fav' ? favR.includes(p.id) : p.kategorie === group.slice(2));
+const sichtbar = () => isPlaceGroup() ? [] : catalog.filter(r => group === 'fav' ? favR.includes(r.id) : (!group || r.gruppe === group));
+function placeCards(list, box) {
+  list.forEach((p, i) => {
+    const c = mk('div', 'rcard' + (sel && sel.typ === 'ort' && sel.ort.pid === p.id ? ' on' : '')); c.style.animationDelay = Math.min(i, 8) * 30 + 'ms';
+    const th = mk('div', 'thumb'); th.style.cssText = 'display:flex;align-items:center;justify-content:center;font-size:30px'; th.textContent = PKAT[p.kategorie] || '📍'; c.appendChild(th);
+    const info = mk('div', 'info'); info.appendChild(mk('b', '', p.name)); info.appendChild(mk('small', '', p.stadt + ' · ' + p.land)); info.appendChild(mk('div', 'dim', p.beschreibung)); c.appendChild(info);
+    const st = mk('button', 'star' + (favR.includes(p.id) ? ' on' : ''), favR.includes(p.id) ? '★' : '☆'); st.setAttribute('aria-label', 'Favorit'); st.onclick = ev => { ev.stopPropagation(); toggleFav(p.id); }; c.appendChild(st);
+    c.onclick = () => select({ typ:'ort', ort:{ name:p.name + ', ' + p.stadt, lat:p.lat, lon:p.lon, pid:p.id } }); box.appendChild(c);
+  });
+}
 function renderCards() {
   const box = $('#cards'); box.innerHTML = '';
+  if (isPlaceGroup()) { const pl = sichtbarOrte(); if (!pl.length) box.appendChild(mk('div', 'box', 'Keine Orte gefunden.')); else placeCards(pl, box); return; }
   const list = sichtbar();
-  if (!list.length) { box.appendChild(mk('div', 'box', group === 'fav' ? 'Noch keine Favoriten. Tippe bei einer Route auf den Stern.' : 'Keine Routen gefunden.')); return; }
+  const favOrte = group === 'fav' ? sichtbarOrte() : [];
+  if (!list.length && !favOrte.length) { box.appendChild(mk('div', 'box', group === 'fav' ? 'Noch keine Favoriten. Tippe bei einer Route oder einem Ort auf den Stern.' : 'Keine Routen gefunden.')); return; }
   list.forEach((r, i) => {
     const c = mk('div', 'rcard' + (sel && sel.route && sel.route.id === r.id ? ' on' : '')); c.style.animationDelay = Math.min(i, 8) * 30 + 'ms';
     const th = mk('div', 'thumb'); th.innerHTML = thumbSvg(r); c.appendChild(th);
@@ -303,8 +319,9 @@ function renderCards() {
     const st = mk('button', 'star' + (favR.includes(r.id) ? ' on' : ''), favR.includes(r.id) ? '★' : '☆'); st.setAttribute('aria-label', 'Favorit'); st.onclick = ev => { ev.stopPropagation(); toggleFav(r.id); }; c.appendChild(st);
     c.onclick = () => select({ typ:'route', route:r }); box.appendChild(c);
   });
+  if (favOrte.length) placeCards(favOrte, box);
 }
-function updateAllBtn() { const n = sichtbar().length; $('#allRoutes').textContent = (group === 'fav' ? 'Alle ' + n + ' Favoriten laden' : group ? 'Alle ' + n + ' Routen dieser Gruppe laden' : 'Alle ' + n + ' Routen laden'); $('#allRoutes').disabled = n === 0; }
+function updateAllBtn() { const n = sichtbar().length; $('#allRoutes').style.display = isPlaceGroup() ? 'none' : ''; $('#allRoutes').textContent = (group === 'fav' ? 'Alle ' + n + ' Favoriten laden' : group ? 'Alle ' + n + ' Routen dieser Gruppe laden' : 'Alle ' + n + ' Routen laden'); $('#allRoutes').disabled = n === 0; }
 $('#allRoutes').onclick = () => alleRouten(sichtbar());
 document.querySelectorAll('#groups button').forEach(b => b.onclick = () => { group = b.dataset.g; document.querySelectorAll('#groups button').forEach(x => x.classList.toggle('on', x === b)); renderCards(); updateAllBtn(); });
 
@@ -360,6 +377,7 @@ function renderTag() {
 function fillTagSelect() {
   const s = $('#tWas'); s.innerHTML = '';
   const g1 = document.createElement('optgroup'); g1.label = 'Meine Orte'; orte.forEach(o => { const op = mk('option', '', '⭐ ' + o.name); op.value = 'o:' + o.id; g1.appendChild(op); }); if (orte.length) s.appendChild(g1);
+  const g3 = document.createElement('optgroup'); g3.label = 'Echte Orte'; places.forEach(pl => { const op = mk('option', '', (PKAT[pl.kategorie] || '📍') + ' ' + pl.name + ' (' + pl.stadt + ')'); op.value = 'p:' + pl.id; g3.appendChild(op); }); if (places.length) s.appendChild(g3);
   const g2 = document.createElement('optgroup'); g2.label = 'Routen'; catalog.forEach(r => { const op = mk('option', '', r.titel); op.value = 'r:' + r.id; g2.appendChild(op); }); s.appendChild(g2);
   if (!$('#tTime').value) $('#tTime').value = nowHHMM();
 }
@@ -367,6 +385,7 @@ $('#tAdd').onclick = () => {
   const v = $('#tWas').value, zeit = $('#tTime').value; if (!v || !zeit) { toast('Bitte Zeit und Ziel wählen.'); return; }
   const titel = $('#tTitel').value.trim(), modus = $('#tModus').value, bleiben = Math.max(0, Math.min(600, parseFloat($('#tBleiben').value) || 0));
   if (v.startsWith('o:')) { const o = orte.find(x => x.id === v.slice(2)); if (!o) return; addTag({ art:'ort', lat:o.lat, lon:o.lon, name:titel || o.name, zeit, modus, bleiben }); }
+  else if (v.startsWith('p:')) { const pl = places.find(x => x.id === v.slice(2)); if (!pl) return; addTag({ art:'ort', lat:pl.lat, lon:pl.lon, name:titel || pl.name, zeit, modus, bleiben }); }
   else { const r = catalog.find(x => x.id === v.slice(2)); if (!r) return; addTag({ art:'route', route_id:r.id, name:titel || r.titel, zeit, modus, bleiben }); }
   $('#tTitel').value = ''; $('#tBleiben').value = ''; renderTag();
 };
@@ -403,7 +422,7 @@ function renderPresets() {
 }
 
 // ----- Start -----
-fetch('catalog.json').then(r => r.json()).then(j => { catalog = j; renderCards(); updateAllBtn(); renderPresets(); fillTagSelect(); renderTag(); }).catch(() => { $('#cards').appendChild(mk('div', 'box warn', 'Die Routen konnten nicht geladen werden. Internet prüfen und Seite neu laden.')); });
+Promise.all([fetch('catalog.json').then(r => r.json()), fetch('places.json').then(r => r.json()).catch(() => [])]).then(([j, pl]) => { catalog = j; places = pl; renderCards(); updateAllBtn(); renderPresets(); fillTagSelect(); renderTag(); }).catch(() => { $('#cards').appendChild(mk('div', 'box warn', 'Die Routen konnten nicht geladen werden. Internet prüfen und Seite neu laden.')); });
 renderOrte(); renderTag(); setInterval(() => { if ($('#p-tag').classList.contains('on')) renderTag(); }, 30000);
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
 </script>
