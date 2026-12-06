@@ -240,6 +240,16 @@
   "beschreibung": "Das höchste Gebäude der Welt."
  },
  {
+  "id": "marienplatz",
+  "kategorie": "sights",
+  "name": "Marienplatz",
+  "stadt": "München",
+  "land": "Deutschland",
+  "lat": 48.137144,
+  "lon": 11.575399,
+  "beschreibung": "Das Zentrum Münchens mit dem Neuen Rathaus."
+ },
+ {
   "id": "rodeo-drive",
   "kategorie": "sights",
   "name": "Rodeo Drive",
