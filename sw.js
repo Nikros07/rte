@@ -1,6 +1,6 @@
 // Speichert die Seite auf dem Handy, damit sie nach dem ersten Laden auch ohne Internet startet.
 // Kartenbilder und Suche (OpenStreetMap) werden bewusst NICHT gespeichert.
-const VERSION = 'orte-v7';
+const VERSION = 'orte-v8';
 const DATEIEN = ['./', 'index.html', 'catalog.json', 'places.json', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png', 'leaflet/leaflet.js', 'leaflet/leaflet.css'];
 
 self.addEventListener('install', e => {

@@ -124,16 +124,19 @@
         <input class="field" id="tTitel" maxlength="60" placeholder="Name (optional)">
         <select class="field" id="tModus"><option value="walk">🚶 Gehen</option><option value="jog">🏃 Joggen</option><option value="bike">🚲 Rad</option><option value="scooter">🛴 E-Scooter</option><option value="car">🚗 Auto</option><option value="train">🚆 S-Bahn / Bahn</option></select>
         <input class="field" type="number" id="tBleiben" min="0" max="600" placeholder="Dort bleiben, Minuten (optional)">
-        <input class="field" type="number" id="tBleibenMax" min="0" max="600" placeholder="… bis Minuten (zufällig, optional)">
-        <input class="field" type="number" id="tWarteVon" min="0" max="120" placeholder="Vorher warten ab Minuten (z. B. auf die Bahn)">
-        <input class="field" type="number" id="tWarteBis" min="0" max="120" placeholder="… bis Minuten (zufällig)">
-        <select class="field" id="tTempo"><option value="1">Tempo normal</option><option value="0.75">langsamer</option><option value="1.25">schneller</option></select>
+        <details style="margin:6px 0"><summary style="cursor:pointer;padding:6px 0">Mehr Optionen: zufällig bleiben, vorher warten, Tempo</summary>
+          <input class="field" type="number" id="tBleibenMax" min="0" max="600" placeholder="Bleiben bis … Minuten (zufällig zwischen den beiden Werten)">
+          <input class="field" type="number" id="tWarteVon" min="0" max="120" placeholder="Vorher warten ab … Minuten (z. B. auf die Bahn)">
+          <input class="field" type="number" id="tWarteBis" min="0" max="120" placeholder="Vorher warten bis … Minuten (zufällig)">
+          <select class="field" id="tTempo"><option value="1">Tempo normal</option><option value="0.75">langsamer</option><option value="1.25">schneller</option></select>
+        </details>
         <button class="btn primary" id="tAdd">Schritt hinzufügen</button>
       </div>
       <h3>Fertige Tage zum Laden</h3>
       <div class="pills" id="presets"></div>
-      <button class="btn primary" id="tExport">📤 Tag für StikDebug speichern</button>
-      <div class="dim" style="font-size:13px;margin:6px 0 12px">Speichert „Mein Tag.json“. In StikDebug über das Import-Symbol auswählen: Die App geht den Tag von allein ab (Uhrzeiten, Gehen/Rad/Auto, Pausen).</div>
+      <button class="btn primary" id="tOpen">▶ In StikDebug öffnen</button>
+      <div class="dim" style="font-size:13px;margin:6px 0 8px">Übergibt den ganzen Tag direkt an StikDebug. Dort erscheint die Schrittliste, du tippst auf „Tag starten“. Die App geht den Tag von allein ab.</div>
+      <button class="btn" id="tExport">📤 Als Datei speichern (Reserve)</button>
       <button class="btn danger" id="tClear">Alle Schritte löschen</button>
     </section>
     <!-- Hilfe -->
@@ -408,6 +411,13 @@ function tagDatei() {
   }).filter(Boolean);
   return { format:'orte-tag-v1', name:'Mein Tag', schritte };
 }
+const b64url = t => btoa(unescape(encodeURIComponent(t))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+$('#tOpen').onclick = () => {
+  if (!tag.length) { toast('Noch kein Tag geplant.'); return; }
+  const url = 'stikdebug://tag?d=' + b64url(JSON.stringify(tagDatei()));
+  if (url.length > 90000) { toast('Dieser Tag ist zu groß für den Direktlink. Nutze „Als Datei speichern“.', 7000); return; }
+  location.href = url;
+};
 $('#tExport').onclick = async () => {
   if (!tag.length) { toast('Noch kein Tag geplant.'); return; }
   const blob = new Blob([JSON.stringify(tagDatei())], { type:'application/json' }), name = 'Mein Tag.json';
