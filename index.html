@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Orte">
+<meta name="theme-color" content="#0d1117">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Orte</title>
+<link rel="stylesheet" href="leaflet/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=">
+<style>
+  :root { --bg:#0d1117; --panel:#161c24; --card:#1d2530; --line:#2a3441; --txt:#e9eef4; --dim:#8b98a8; --acc:#4da3ff; --acc2:#7b6cff; --ok:#3ddc84; --bad:#ff5d6c; --warn:#ffb020; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--txt); font:16px/1.4 -apple-system,system-ui,Segoe UI,Roboto,sans-serif; overflow:hidden; }
+  button,input,select,a { font:inherit; color:inherit; }
+  #app { display:flex; flex-direction:column; height:100%; padding-top:env(safe-area-inset-top); }
+  header { padding:8px 12px 6px; flex:none; }
+  .search { display:flex; gap:6px; }
+  .search input { flex:1; min-width:0; padding:11px 14px; border-radius:14px; border:1px solid var(--line); background:var(--panel); font-size:16px; }
+  #results { margin-top:6px; background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; display:none; max-height:34vh; overflow-y:auto; }
+  #results div { padding:11px 14px; border-top:1px solid var(--line); font-size:14px; }
+  #results div:first-child { border-top:0; }
+  #map { flex:none; height:34vh; margin:0 12px; border-radius:16px; border:1px solid var(--line); }
+  main { flex:1; min-height:0; overflow-y:auto; padding:10px 12px 12px; -webkit-overflow-scrolling:touch; }
+  nav { flex:none; display:flex; border-top:1px solid var(--line); background:var(--panel); padding:4px 4px calc(env(safe-area-inset-bottom) + 4px); }
+  nav button { flex:1; background:none; border:0; padding:8px 2px; color:var(--dim); font-size:12px; display:flex; flex-direction:column; align-items:center; gap:2px; }
+  nav button span { font-size:20px; }
+  nav button.on { color:var(--acc); }
+  .pane { display:none; } .pane.on { display:block; }
+  .btn { display:block; width:100%; text-align:center; text-decoration:none; border:1px solid var(--line); border-radius:14px; padding:12px 14px; font-weight:600; background:var(--card); margin-top:8px; }
+  .btn:active { transform:scale(.98); }
+  .btn.primary { background:linear-gradient(135deg,var(--acc),var(--acc2)); border-color:transparent; color:#fff; }
+  .btn.danger { color:var(--bad); }
+  .btn.small { display:inline-block; width:auto; margin:0; padding:8px 12px; font-size:14px; border-radius:11px; }
+  .pills { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 8px; }
+  .pills button { padding:7px 12px; border-radius:20px; border:1px solid var(--line); background:transparent; font-size:14px; }
+  .pills button.on { background:var(--acc); border-color:var(--acc); color:#fff; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:11px 13px; margin-bottom:8px; }
+  .card.click { cursor:pointer; }
+  .card.on { border-color:var(--acc); box-shadow:0 0 0 2px #4da3ff33; }
+  .card b { display:block; }
+  .card small, .dim { color:var(--dim); }
+  .meta { display:flex; gap:12px; margin-top:3px; font-size:13px; color:var(--dim); }
+  .detail { border-color:var(--acc); }
+  .box { background:#4da3ff14; border:1px solid #4da3ff55; border-radius:14px; padding:10px 12px; margin:10px 0 2px; font-size:14px; }
+  .box.warn { background:#ffb02014; border-color:#ffb02066; }
+  .box ul { margin:4px 0 0; padding-left:18px; }
+  .field { width:100%; padding:11px 14px; border-radius:12px; border:1px solid var(--line); background:var(--bg); font-size:16px; margin-top:8px; }
+  .row { display:flex; gap:8px; align-items:center; }
+  .entry { display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--line); }
+  .entry .t { font:700 16px ui-monospace,Consolas,monospace; width:52px; flex:none; }
+  .entry .x { flex:1; min-width:0; }
+  .entry .x b { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .entry.done { opacity:.45; }
+  h3 { margin:14px 0 6px; font-size:15px; }
+  .toast { position:fixed; z-index:2000; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom) + 78px); background:#000e; padding:10px 16px; border-radius:12px; font-size:14px; display:none; max-width:90vw; text-align:center; }
+  ol { padding-left:20px; margin:6px 0; } li { margin:4px 0; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="search"><input id="q" type="search" placeholder="Ort oder Adresse suchen…" enterkeyhint="search" autocomplete="off"><button class="btn small" id="go" style="padding:0 16px">Suchen</button></div>
+    <div id="results"></div>
+  </header>
+  <div id="map"></div>
+  <main>
+    <!-- Entdecken -->
+    <section class="pane on" id="p-disc">
+      <div class="pills" id="groups">
+        <button data-g="" class="on">Alle</button><button data-g="luxus">💎 Luxus</button><button data-g="straende">🏖️ Strände</button><button data-g="staedte">🏙️ Städte</button><button data-g="muenchen">🥨 München</button>
+      </div>
+      <div id="detail"></div>
+      <div id="cards"></div>
+    </section>
+    <!-- Meine Orte -->
+    <section class="pane" id="p-orte">
+      <div class="box">Hier speicherst du deine eigenen Orte, zum Beispiel Zuhause, Schule, Gym. Sie bleiben <b>nur auf diesem Handy</b> und werden nirgends hochgeladen.</div>
+      <input class="field" id="oName" placeholder="Name, zum Beispiel Zuhause" maxlength="60">
+      <div class="row"><button class="btn" id="oAddPick">Ausgewählten Ort speichern</button></div>
+      <button class="btn" id="oGps">📡 Meine aktuelle Position speichern</button>
+      <div id="oList" style="margin-top:10px"></div>
+    </section>
+    <!-- Mein Tag -->
+    <section class="pane" id="p-tag">
+      <div id="next"></div>
+      <div id="tList"></div>
+      <div class="card" style="margin-top:10px">
+        <b>Neuer Schritt</b>
+        <input class="field" type="time" id="tTime">
+        <select class="field" id="tWas"></select>
+        <input class="field" id="tTitel" maxlength="60" placeholder="Name (optional)">
+        <button class="btn primary" id="tAdd">Schritt hinzufügen</button>
+      </div>
+      <h3>Fertige Tage zum Laden</h3>
+      <div class="pills" id="presets"></div>
+      <button class="btn danger" id="tClear">Alle Schritte löschen</button>
+    </section>
+    <!-- Hilfe -->
+    <section class="pane" id="p-help">
+      <div class="card"><b>So geht es in 4 Schritten</b>
+        <ol>
+          <li>Öffne <b>LocalDevVPN</b> und tippe auf Verbinden.</li>
+          <li>Wähle hier einen Ort oder eine Route aus. Das Feld „Was passiert“ zeigt dir genau, was geschieht.</li>
+          <li><b>Ort:</b> Tippe „In StikDebug setzen“ und bestätige dort die Frage.<br><b>Route:</b> Tippe „Route als GPX“, speichere die Datei, öffne in StikDebug die Karte und importiere sie.</li>
+          <li>Beenden: in StikDebug auf <b>Stop</b> tippen.</li>
+        </ol>
+      </div>
+      <div class="box warn"><b>Wichtig</b>
+        <ul>
+          <li>Der falsche Ort gilt für das <b>ganze iPhone</b>, auch für „Wo ist?“ und den <b>Notruf</b>. Beende ihn, wenn du ihn nicht brauchst.</li>
+          <li>Das <b>Tempo</b> bestimmt StikDebug beim Abspielen einer Route (laut Quellcode nach Tempolimit der Straße, sonst etwa 48 km/h). Das habe ich nicht am Gerät geprüft.</li>
+          <li>Nichts läuft von selbst: iOS führt im Hintergrund nichts aus. „Mein Tag“ ist eine Liste, bei der du den nächsten Schritt antippst.</li>
+          <li>StikDebug muss alle <b>7 Tage</b> neu installiert werden (kostenlose Apple-ID).</li>
+          <li>Manche Apps und Spiele sperren Konten bei gefälschten Orten.</li>
+        </ul>
+      </div>
+      <div class="card"><b>Datenschutz</b><div class="dim" style="margin-top:4px">Diese Seite hat kein Konto und keinen Server. Deine Orte und dein Tag liegen nur in diesem Browser. Die Suche fragt OpenStreetMap (Nominatim) und die Karte lädt Kacheln von OpenStreetMap, dabei sieht der Dienst deine IP-Adresse.</div></div>
+    </section>
+  </main>
+  <nav id="nav">
+    <button data-t="disc" class="on"><span>🧭</span>Entdecken</button>
+    <button data-t="orte"><span>⭐</span>Meine Orte</button>
+    <button data-t="tag"><span>🗓️</span>Mein Tag</button>
+    <button data-t="help"><span>ℹ️</span>Hilfe</button>
+  </nav>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="leaflet/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="></script>
+<script>
+const $ = s => document.querySelector(s);
+function mk(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function toast(msg, ms=3200) { const t=$('#toast'); t.textContent=msg; t.style.display='block'; clearTimeout(toast.h); toast.h=setTimeout(()=>t.style.display='none', ms); }
+const fmtMin = m => m < 60 ? Math.max(1, Math.round(m)) + ' min' : Math.floor(m/60) + ' h ' + String(Math.round(m%60)).padStart(2,'0') + ' min';
+const fmtKm = m => m < 1000 ? Math.round(m) + ' m' : (m/1000).toFixed(1).replace('.', ',') + ' km';
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) { toast('Speichern am Handy nicht möglich.'); } },
+};
+const uid = () => Math.random().toString(36).slice(2, 10);
+const link = (lat, lon) => `stikdebug://simulate-location?lat=${(+lat).toFixed(6)}&lon=${(+lon).toFixed(6)}`;
+
+// ----- Karte -----
+const map = L.map('map', { zoomControl:false, attributionControl:true }).setView([48.137, 11.575], 12);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'© OpenStreetMap' }).addTo(map);
+const dot = (p, col) => L.circleMarker(p, { radius:8, color:'#fff', weight:2, fillColor:col, fillOpacity:1 });
+let layer = L.layerGroup().addTo(map);
+function clearMap() { layer.clearLayers(); }
+function showPlace(p) { clearMap(); dot([p.lat, p.lon], '#4da3ff').addTo(layer); map.setView([p.lat, p.lon], 15); }
+function showRoute(r) { clearMap(); const line = L.polyline(r.punkte, { color:'#7b6cff', weight:5 }).addTo(layer); dot(r.punkte[0], '#3ddc84').addTo(layer); dot(r.punkte[r.punkte.length-1], '#ff5d6c').addTo(layer); map.fitBounds(line.getBounds(), { padding:[24, 24] }); }
+map.on('click', e => select({ typ:'ort', ort:{ name:'Punkt auf der Karte', lat:e.latlng.lat, lon:e.latlng.lng } }));
+
+// ----- Zustand -----
+let catalog = [], group = '', sel = null, speed = 5;
+let orte = store.get('orte', []), tag = store.get('tag', []);
+
+// ----- Navigation -----
+function showTab(t) {
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + t));
+  if (t === 'orte') renderOrte(); if (t === 'tag') { fillTagSelect(); renderTag(); }
+  setTimeout(() => map.invalidateSize(), 50);
+}
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => showTab(b.dataset.t));
+
+// ----- Suche -----
+async function search() {
+  const q = $('#q').value.trim(); if (!q) return;
+  const box = $('#results'); box.style.display = 'none'; box.innerHTML = '';
+  try {
+    const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&accept-language=de&q=' + encodeURIComponent(q));
+    const list = await r.json();
+    if (!list.length) { toast('Nichts gefunden.'); return; }
+    list.forEach(it => { const d = mk('div', '', it.display_name); d.onclick = () => { box.style.display = 'none'; showTab('disc'); select({ typ:'ort', ort:{ name:it.display_name.split(',').slice(0, 2).join(','), lat:parseFloat(it.lat), lon:parseFloat(it.lon) } }); }; box.appendChild(d); });
+    box.style.display = 'block';
+  } catch (e) { toast('Suche fehlgeschlagen. Internet prüfen.'); }
+}
+$('#go').onclick = search;
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); search(); } });
+
+// ----- Auswahl und Detail -----
+function select(s) { sel = s; if (s.typ === 'route') showRoute(s.route); else showPlace(s.ort); renderDetail(); renderCards(); $('#detail').scrollIntoView({ block:'nearest', behavior:'smooth' }); }
+function gpxText(r, kmh) {
+  const mps = kmh / 3.6; let t = Date.now(); const esc = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const dist = (a, b) => { const R=6371000, k=Math.PI/180, dLa=(b[0]-a[0])*k, dLo=(b[1]-a[1])*k, h=Math.sin(dLa/2)**2+Math.cos(a[0]*k)*Math.cos(b[0]*k)*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
+  let pts = '', prev = null;
+  r.punkte.forEach(p => { if (prev) t += dist(prev, p) / mps * 1000; prev = p; pts += `<trkpt lat="${p[0]}" lon="${p[1]}"><time>${new Date(t).toISOString()}</time></trkpt>\n`; });
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Orte" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>${esc(r.titel)}</name><trkseg>\n${pts}</trkseg></trk>\n</gpx>\n`;
+}
+async function gpxSpeichern(r) {
+  const name = r.id + '.gpx', text = gpxText(r, speed), blob = new Blob([text], { type:'application/gpx+xml' });
+  try {
+    const file = new File([blob], name, { type:'application/gpx+xml' });
+    if (navigator.canShare && navigator.canShare({ files:[file] })) { await navigator.share({ files:[file], title:r.titel }); toast('Wähle „In Dateien sichern“.'); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  toast('GPX gespeichert. Öffne sie in StikDebug über den Import.', 5000);
+}
+async function copyText(t) { try { await navigator.clipboard.writeText(t); toast('Kopiert.'); } catch (e) { toast(t, 6000); } }
+function renderDetail() {
+  const d = $('#detail'); d.innerHTML = ''; if (!sel) return;
+  const c = mk('div', 'card detail'); d.appendChild(c);
+  if (sel.typ === 'route') {
+    const r = sel.route, p0 = r.punkte[0], p1 = r.punkte[r.punkte.length - 1];
+    c.appendChild(mk('b', '', r.titel)); c.appendChild(mk('small', '', r.stadt + ' · ' + r.land)); c.appendChild(mk('div', 'dim', r.beschreibung));
+    const pills = mk('div', 'pills'); pills.style.marginTop = '8px';
+    [['Gehen', 5], ['Rad', 16], ['Auto', 40]].forEach(([n, v]) => { const b = mk('button', speed === v ? 'on' : '', n + ' ' + v); b.onclick = () => { speed = v; renderDetail(); }; pills.appendChild(b); });
+    c.appendChild(pills);
+    const box = mk('div', 'box'); box.appendChild(mk('b', '', 'Was passiert'));
+    const ul = mk('ul'); [
+      'Strecke: ' + fmtKm(r.laenge_m) + ', bei ' + speed + ' km/h etwa ' + fmtMin(r.laenge_m / 1000 / speed * 60) + '.',
+      'Start: ' + p0[0].toFixed(4) + ', ' + p0[1].toFixed(4) + ' (grün). Ziel: ' + p1[0].toFixed(4) + ', ' + p1[1].toFixed(4) + ' (rot).',
+      'Das Tempo beim Abspielen bestimmt StikDebug, nicht diese Seite.',
+    ].forEach(t => ul.appendChild(mk('li', '', t))); box.appendChild(ul); c.appendChild(box);
+    const a1 = mk('a', 'btn primary', '📍 Start in StikDebug setzen'); a1.href = link(p0[0], p0[1]); c.appendChild(a1);
+    const b2 = mk('button', 'btn', '🗺️ Route als GPX (für StikDebug)'); b2.onclick = () => gpxSpeichern(r); c.appendChild(b2);
+    const a3 = mk('a', 'btn', '🏁 Ziel in StikDebug setzen'); a3.href = link(p1[0], p1[1]); c.appendChild(a3);
+    const b4 = mk('button', 'btn', '➕ In Mein Tag'); b4.onclick = () => addTag({ art:'route', route_id:r.id, name:r.titel }); c.appendChild(b4);
+  } else {
+    const o = sel.ort;
+    c.appendChild(mk('b', '', o.name)); c.appendChild(mk('small', 'coord', o.lat.toFixed(5) + ', ' + o.lon.toFixed(5)));
+    const box = mk('div', 'box'); box.appendChild(mk('b', '', 'Was passiert')); const ul = mk('ul');
+    ['Dein iPhone steht danach an diesem Ort (' + o.lat.toFixed(4) + ', ' + o.lon.toFixed(4) + ').', 'StikDebug fragt dich vorher zur Sicherheit, ob der Ort gesetzt werden soll.'].forEach(t => ul.appendChild(mk('li', '', t))); box.appendChild(ul); c.appendChild(box);
+    const a = mk('a', 'btn primary', '📍 In StikDebug setzen'); a.href = link(o.lat, o.lon); c.appendChild(a);
+    const b1 = mk('button', 'btn', '⭐ In Meine Orte speichern'); b1.onclick = () => { orte.push({ id:uid(), name:o.name, lat:o.lat, lon:o.lon }); store.set('orte', orte); toast('Gespeichert.'); }; c.appendChild(b1);
+    const b2 = mk('button', 'btn', '➕ In Mein Tag'); b2.onclick = () => addTag({ art:'ort', lat:o.lat, lon:o.lon, name:o.name }); c.appendChild(b2);
+    const b3 = mk('button', 'btn', 'Koordinaten kopieren'); b3.onclick = () => copyText(o.lat.toFixed(6) + ', ' + o.lon.toFixed(6)); c.appendChild(b3);
+  }
+}
+
+// ----- Katalog -----
+function renderCards() {
+  const box = $('#cards'); box.innerHTML = '';
+  catalog.filter(r => !group || r.gruppe === group).forEach(r => {
+    const c = mk('div', 'card click' + (sel && sel.route && sel.route.id === r.id ? ' on' : '')); c.appendChild(mk('b', '', r.titel)); c.appendChild(mk('small', '', r.stadt + ' · ' + r.land));
+    const m = mk('div', 'meta'); m.append(mk('span', '', '📏 ' + fmtKm(r.laenge_m)), mk('span', '', '⏱ ' + fmtMin(r.laenge_m / 1000 / 5 * 60) + ' zu Fuß')); c.appendChild(m);
+    c.onclick = () => select({ typ:'route', route:r }); box.appendChild(c);
+  });
+}
+document.querySelectorAll('#groups button').forEach(b => b.onclick = () => { group = b.dataset.g; document.querySelectorAll('#groups button').forEach(x => x.classList.toggle('on', x === b)); renderCards(); });
+
+// ----- Meine Orte -----
+function renderOrte() {
+  const box = $('#oList'); box.innerHTML = '';
+  if (!orte.length) { box.appendChild(mk('div', 'dim', 'Noch keine Orte gespeichert.')); return; }
+  orte.forEach((o, i) => {
+    const row = mk('div', 'entry'); const x = mk('div', 'x'); x.appendChild(mk('b', '', o.name)); x.appendChild(mk('small', 'dim', o.lat.toFixed(4) + ', ' + o.lon.toFixed(4))); row.appendChild(x);
+    const go = mk('a', 'btn small primary', 'Setzen'); go.href = link(o.lat, o.lon);
+    const show = mk('button', 'btn small', '🗺️'); show.onclick = () => { showTab('disc'); select({ typ:'ort', ort:o }); };
+    const del = mk('button', 'btn small danger', '✕'); del.onclick = () => { orte.splice(i, 1); store.set('orte', orte); renderOrte(); };
+    row.append(go, show, del); box.appendChild(row);
+  });
+}
+$('#oAddPick').onclick = () => {
+  if (!sel || sel.typ !== 'ort') { toast('Wähle zuerst einen Ort (Suche oder Karte).'); return; }
+  const name = $('#oName').value.trim() || sel.ort.name; orte.push({ id:uid(), name, lat:sel.ort.lat, lon:sel.ort.lon }); store.set('orte', orte); $('#oName').value = ''; renderOrte(); toast('Gespeichert.');
+};
+$('#oGps').onclick = () => {
+  if (!navigator.geolocation) { toast('Standort wird nicht unterstützt.'); return; }
+  navigator.geolocation.getCurrentPosition(p => { const name = $('#oName').value.trim() || 'Meine Position'; orte.push({ id:uid(), name, lat:p.coords.latitude, lon:p.coords.longitude }); store.set('orte', orte); $('#oName').value = ''; renderOrte(); toast('Position gespeichert (nur auf diesem Handy). Achtung: bei aktivem falschen Ort ist es der falsche.', 6000); }, () => toast('Kein Zugriff auf den Standort.'), { enableHighAccuracy:true, timeout:10000 });
+};
+
+// ----- Mein Tag -----
+const ICON = { ort:'📍', route:'🚶' };
+const nowHHMM = () => { const d = new Date(); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
+function addTag(e) {
+  e.id = uid(); e.zeit = e.zeit || nowHHMM(); e.erledigt = false; e.name = e.name || (e.art === 'route' ? 'Route' : 'Ort');
+  tag.push(e); tag.sort((a, b) => a.zeit.localeCompare(b.zeit)); store.set('tag', tag); toast('In Mein Tag eingetragen (' + e.zeit + '). Zeit kannst du dort ändern.', 4500);
+}
+function stepLink(e) { if (e.art === 'ort') return link(e.lat, e.lon); const r = catalog.find(x => x.id === e.route_id); return r ? link(r.punkte[0][0], r.punkte[0][1]) : '#'; }
+function renderTag() {
+  const nx = $('#next'); nx.innerHTML = '';
+  const todo = tag.filter(e => !e.erledigt), upcoming = todo.find(e => e.zeit >= nowHHMM()) || todo[0];
+  if (upcoming) {
+    const c = mk('div', 'card detail'); c.appendChild(mk('small', 'dim', 'Nächster Schritt · ' + upcoming.zeit)); c.appendChild(mk('b', '', ICON[upcoming.art] + ' ' + upcoming.name));
+    const a = mk('a', 'btn primary', '▶ Jetzt starten'); a.href = stepLink(upcoming); a.onclick = () => { upcoming.erledigt = true; store.set('tag', tag); setTimeout(renderTag, 300); }; c.appendChild(a);
+    if (upcoming.art === 'route') { const b = mk('button', 'btn', '🗺️ Route als GPX'); b.onclick = () => { const r = catalog.find(x => x.id === upcoming.route_id); if (r) gpxSpeichern(r); }; c.appendChild(b); }
+    nx.appendChild(c);
+  } else nx.appendChild(mk('div', 'box', tag.length ? 'Alle Schritte sind erledigt. 🎉' : 'Noch kein Tag geplant. Füge unten Schritte hinzu oder lade einen fertigen Tag.'));
+  const box = $('#tList'); box.innerHTML = '';
+  tag.forEach(e => {
+    const row = mk('div', 'entry' + (e.erledigt ? ' done' : '')); const t = mk('input'); t.type = 'time'; t.value = e.zeit; t.style.cssText = 'width:96px;padding:6px;border-radius:9px;border:1px solid var(--line);background:var(--bg)';
+    t.onchange = () => { if (t.value) { e.zeit = t.value; tag.sort((a, b) => a.zeit.localeCompare(b.zeit)); store.set('tag', tag); renderTag(); } };
+    const x = mk('div', 'x'); x.appendChild(mk('b', '', ICON[e.art] + ' ' + e.name)); x.appendChild(mk('small', 'dim', e.art === 'route' ? 'Route' : 'Ort'));
+    const ok = mk('button', 'btn small', e.erledigt ? '↺' : '✓'); ok.onclick = () => { e.erledigt = !e.erledigt; store.set('tag', tag); renderTag(); };
+    const del = mk('button', 'btn small danger', '✕'); del.onclick = () => { tag = tag.filter(z => z.id !== e.id); store.set('tag', tag); renderTag(); };
+    row.append(t, x, ok, del); box.appendChild(row);
+  });
+}
+function fillTagSelect() {
+  const s = $('#tWas'); s.innerHTML = '';
+  const g1 = document.createElement('optgroup'); g1.label = 'Meine Orte'; orte.forEach(o => { const op = mk('option', '', '⭐ ' + o.name); op.value = 'o:' + o.id; g1.appendChild(op); }); if (orte.length) s.appendChild(g1);
+  const g2 = document.createElement('optgroup'); g2.label = 'Routen'; catalog.forEach(r => { const op = mk('option', '', r.titel); op.value = 'r:' + r.id; g2.appendChild(op); }); s.appendChild(g2);
+  if (!$('#tTime').value) $('#tTime').value = nowHHMM();
+}
+$('#tAdd').onclick = () => {
+  const v = $('#tWas').value, zeit = $('#tTime').value; if (!v || !zeit) { toast('Bitte Zeit und Ziel wählen.'); return; }
+  const titel = $('#tTitel').value.trim();
+  if (v.startsWith('o:')) { const o = orte.find(x => x.id === v.slice(2)); if (!o) return; addTag({ art:'ort', lat:o.lat, lon:o.lon, name:titel || o.name, zeit }); }
+  else { const r = catalog.find(x => x.id === v.slice(2)); if (!r) return; addTag({ art:'route', route_id:r.id, name:titel || r.titel, zeit }); }
+  $('#tTitel').value = ''; renderTag();
+};
+$('#tClear').onclick = () => { if (!tag.length) return; tag = []; store.set('tag', tag); renderTag(); toast('Alle Schritte gelöscht.'); };
+const PRESETS = [
+  { name:'Chill-Sonntag München', schritte:[['10:00','muc-marienplatz-isartor'], ['12:30','muc-englischer-garten'], ['15:30','muc-olympiapark']] },
+  { name:'Luxus-Tag', schritte:[['10:00','cascais-hotel'], ['13:00','monaco-hafen'], ['18:00','dubai-marina']] },
+  { name:'Städtetrip Italien', schritte:[['09:30','venedig-san-marco'], ['14:00','rom-kolosseum-trevi'], ['18:00','sirmione-gardasee']] },
+];
+function renderPresets() {
+  const box = $('#presets'); box.innerHTML = '';
+  PRESETS.forEach(p => { const b = mk('button', '', p.name); b.onclick = () => { p.schritte.forEach(([z, id]) => { const r = catalog.find(x => x.id === id); if (r) { tag.push({ id:uid(), art:'route', route_id:r.id, name:r.titel, zeit:z, erledigt:false }); } }); tag.sort((a, b) => a.zeit.localeCompare(b.zeit)); store.set('tag', tag); renderTag(); toast('Tag geladen. Zeiten kannst du ändern.'); }; box.appendChild(b); });
+}
+
+// ----- Start -----
+fetch('catalog.json').then(r => r.json()).then(j => { catalog = j; renderCards(); renderPresets(); fillTagSelect(); renderTag(); }).catch(() => { $('#cards').appendChild(mk('div', 'box warn', 'Die Routen konnten nicht geladen werden. Internet prüfen und Seite neu laden.')); });
+renderOrte(); renderTag(); setInterval(() => { if ($('#p-tag').classList.contains('on')) renderTag(); }, 30000);
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
+</script>
+</body>
+</html>
