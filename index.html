@@ -452,6 +452,7 @@ const BEISPIEL = [
 const REF = { zuhause:/zuhause|daheim|home/i, bahn:/bahn|haltestelle|station/i, cafe:/caf[eé]|kaffee/i };
 const REFNAME = { zuhause:'Zuhause', bahn:'S-Bahn-Haltestelle', cafe:'Café' };
 function ladeBeispiel() {
+  if (tag.length && !confirm('Dein aktueller Tag wird durch den Beispieltag ersetzt. Weiter?')) return;
   const fehlt = [], neu = [];
   BEISPIEL.forEach(st => {
     let ziel = null;
@@ -460,7 +461,7 @@ function ladeBeispiel() {
     if (ziel) neu.push({ id:uid(), art:'ort', lat:ziel.lat, lon:ziel.lon, name:ziel.name, zeit:st.zeit, erledigt:false, modus:st.modus, bleiben:st.bleiben || 0, bleibenMax:st.bleibenMax || 0, wartenVon:st.wartenVon || 0, wartenBis:st.wartenBis || 0, tempo:st.tempo || 1 });
   });
   if (fehlt.length) { toast('Speichere zuerst unter „Meine Orte“ (Ort suchen, Namen vergeben, ⭐ speichern): ' + [...new Set(fehlt)].join(', ') + '. Der Name muss das Wort enthalten, zum Beispiel „Zuhause“, „S-Bahn …“, „Café …“.', 12000); return; }
-  neu.forEach(e => tag.push(e)); tag.sort((a, b) => a.zeit.localeCompare(b.zeit)); store.set('tag', tag); renderTag(); toast('Beispieltag geladen. Die Zeiten liegen in der Vergangenheit, damit er sofort losläuft. Ändere sie für einen echten Tag.', 8000);
+  tag = neu.slice(); tag.sort((a, b) => a.zeit.localeCompare(b.zeit)); store.set('tag', tag); renderTag(); toast('Beispieltag geladen. Die Zeiten liegen in der Vergangenheit, damit er sofort losläuft. Ändere sie für einen echten Tag.', 8000);
 }
 function renderPresets() {
   const box = $('#presets'); box.innerHTML = '';
