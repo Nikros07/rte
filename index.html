@@ -87,7 +87,7 @@
 <body>
 <div id="app">
   <header>
-    <div class="search"><input id="q" type="search" placeholder="Ort oder Adresse suchen…" enterkeyhint="search" autocomplete="off"><button class="btn small" id="go" style="padding:0 16px">Suchen</button></div>
+    <div class="search"><input id="q" type="search" placeholder="Ort, Adresse oder Koordinaten…" enterkeyhint="search" autocomplete="off"><button class="btn small" id="go" style="padding:0 16px">Suchen</button></div>
     <div id="results"></div>
   </header>
   <div id="map"></div>
@@ -211,6 +211,13 @@ document.querySelectorAll('#nav button').forEach(b => b.onclick = () => showTab(
 async function search() {
   const q = $('#q').value.trim(); if (!q) return;
   const box = $('#results'); box.style.display = 'none'; box.innerHTML = '';
+  // Koordinaten direkt eingeben: "48.1374, 11.5755" oder "48,1374 11,5755"
+  const koord = q.match(/^\s*(-?\d{1,3}(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:[.,]\d+)?)\s*$/);
+  if (koord) {
+    const lat = parseFloat(koord[1].replace(',', '.')), lon = parseFloat(koord[2].replace(',', '.'));
+    if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) { select({ typ:'ort', ort:{ name:'Koordinaten ' + lat.toFixed(5) + ', ' + lon.toFixed(5), lat, lon } }); return; }
+    toast('Diese Koordinaten gibt es nicht (Breite höchstens 90, Länge höchstens 180).'); return;
+  }
   try {
     const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&accept-language=de&q=' + encodeURIComponent(q));
     const list = await r.json();
