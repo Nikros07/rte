@@ -130,6 +130,36 @@
   "beschreibung": "Legendärer Strandclub an der Plage de Pampelonne."
  },
  {
+  "id": "flughafen-muenchen",
+  "kategorie": "weekend",
+  "name": "Flughafen München",
+  "stadt": "München",
+  "land": "Deutschland",
+  "lat": 48.353769,
+  "lon": 11.786126,
+  "beschreibung": "Der Münchner Flughafen, Abflug für Reisen."
+ },
+ {
+  "id": "heathrow",
+  "kategorie": "weekend",
+  "name": "London Heathrow",
+  "stadt": "London",
+  "land": "Großbritannien",
+  "lat": 51.467739,
+  "lon": -0.45878,
+  "beschreibung": "Der große Flughafen im Westen Londons."
+ },
+ {
+  "id": "tower-bridge",
+  "kategorie": "sights",
+  "name": "Tower Bridge",
+  "stadt": "London",
+  "land": "Großbritannien",
+  "lat": 51.505516,
+  "lon": -0.075367,
+  "beschreibung": "Wahrzeichen an der Themse."
+ },
+ {
   "id": "schumanns-bar",
   "kategorie": "gastro",
   "name": "Schumann's Bar",
@@ -195,8 +225,8 @@
   "name": "Maximilianstraße",
   "stadt": "München",
   "land": "Deutschland",
-  "lat": 48.138428,
-  "lon": 11.584548,
+  "lat": 48.137978,
+  "lon": 11.586166,
   "beschreibung": "Münchens Luxus-Einkaufsmeile."
  },
  {
@@ -415,8 +445,8 @@
   "name": "Bahnhofstrasse",
   "stadt": "Zürich",
   "land": "Schweiz",
-  "lat": 47.375721,
-  "lon": 8.539359,
+  "lat": 47.375765,
+  "lon": 8.539173,
   "beschreibung": "Eine der teuersten Einkaufsstraßen der Welt."
  },
  {
@@ -455,8 +485,8 @@
   "name": "Riva Caccia",
   "stadt": "Lugano",
   "land": "Schweiz",
-  "lat": 45.996925,
-  "lon": 8.947149,
+  "lat": 45.99533,
+  "lon": 8.946381,
   "beschreibung": "Seepromenade im Tessiner Finanzplatz."
  },
  {
@@ -485,8 +515,8 @@
   "name": "Via Serlas",
   "stadt": "St. Moritz",
   "land": "Schweiz",
-  "lat": 46.498425,
-  "lon": 9.844075,
+  "lat": 46.498946,
+  "lon": 9.846558,
   "beschreibung": "Luxus-Shoppinggasse in St. Moritz."
  },
  {
@@ -508,5 +538,15 @@
   "lat": 45.987255,
   "lon": 9.2613,
   "beschreibung": "Das Dorf an der Spitze des Comer Sees."
+ },
+ {
+  "id": "hotel-koenigshof",
+  "kategorie": "hotels",
+  "name": "Hotel Königshof",
+  "stadt": "München",
+  "land": "Deutschland",
+  "lat": 48.139649,
+  "lon": 11.564537,
+  "beschreibung": "Hotel direkt am Karlsplatz (Stachus)."
  }
 ]
